@@ -8,22 +8,29 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "ServiceFlow",
+  title: "ServiceFlow — Lead discovery MVP",
   description:
-    "AI-assisted lead response, scheduling, marketing, and growth for local service businesses.",
+    "A focused prototype that finds public opportunities and helps local service businesses prepare outreach.",
   openGraph: {
-    title: "ServiceFlow — Local service command center",
+    title: "ServiceFlow — Lead discovery MVP",
     description:
-      "An interactive prototype for lead response, scheduling, marketing, and local-service growth.",
-    images: ["/serviceflow-share.png"],
+      "Configure a search, discover potential customers, and prepare outreach in one focused workflow.",
     type: "website",
+    images: [
+      {
+        url: "/serviceflow-mvp-share.png",
+        width: 1200,
+        height: 630,
+        alt: "ServiceFlow finds public opportunities and helps draft outreach.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ServiceFlow — Local service command center",
+    title: "ServiceFlow — Lead discovery MVP",
     description:
-      "An interactive prototype for lead response, scheduling, marketing, and local-service growth.",
-    images: ["/serviceflow-share.png"],
+      "Configure a search, discover potential customers, and prepare outreach in one focused workflow.",
+    images: ["/serviceflow-mvp-share.png"],
   },
   icons: {
     icon: "/favicon.svg",

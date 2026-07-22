@@ -23,35 +23,38 @@ async function render() {
   );
 }
 
-test("server-renders the ServiceFlow command center", async () => {
+test("server-renders the ServiceFlow onboarding experience", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>ServiceFlow — Local service command center<\/title>/i);
+  assert.match(html, /<title>ServiceFlow — Lead discovery MVP<\/title>/i);
   assert.match(html, /Frostline Heating &amp; Air/);
-  assert.match(html, /Good morning, Alex/);
-  assert.match(html, /Urgent no-heat request/);
-  assert.match(html, /Today&#x27;s schedule/);
-  assert.match(html, /data-testid="nav-leads"/);
-  assert.match(html, /data-testid="nav-schedule"/);
+  assert.match(html, /Tell us about your business\./);
+  assert.match(html, /One business for this MVP/);
+  assert.match(html, /data-testid="onboarding-business"/);
+  assert.match(html, /data-testid="onboarding-continue"/);
 });
 
-test("keeps the core prototype flows wired for click-through demos", async () => {
+test("keeps the discovery-first MVP flows wired for click-through demos", async () => {
   const source = await readFile(
-    new URL("../app/ServiceFlowApp.tsx", import.meta.url),
+    new URL("../app/ServiceFlowMvpApp.tsx", import.meta.url),
     "utf8",
   );
 
   for (const testId of [
-    "approve-response",
-    "send-hold-slot",
-    "confirm-opening",
-    "opening-filled",
-    "approve-campaign",
-    "submit-booking",
-    "booking-success",
+    "onboarding-business",
+    "onboarding-services",
+    "onboarding-territory",
+    "onboarding-signals",
+    "onboarding-review",
+    "finish-onboarding",
+    "scan-public-web",
+    "opportunity-detail",
+    "mark-contacted",
+    "submit-request",
+    "request-success",
   ]) {
     assert.match(source, new RegExp(`data-testid=[{\"]+${testId}`));
   }

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { ServiceFlowApp } from "./ServiceFlowApp";
+import { ServiceFlowMvpApp } from "./ServiceFlowMvpApp";
 
 export const metadata: Metadata = {
-  title: "ServiceFlow — Local service command center",
+  title: "ServiceFlow — Lead discovery MVP",
   description:
-    "A click-through prototype for lead response, scheduling, marketing, and local-service growth.",
+    "A click-through MVP for public-web lead discovery, qualification, and outreach drafting.",
 };
 
 export default function Home() {
-  return <ServiceFlowApp />;
+  return <ServiceFlowMvpApp />;
 }
