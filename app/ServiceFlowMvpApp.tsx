@@ -18,6 +18,7 @@ import {
   Menu,
   Plus,
   RefreshCw,
+  RotateCcw,
   Search,
   Settings2,
   Sparkles,
@@ -161,7 +162,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
         <i />
         <i />
       </span>
-      <strong>ServiceFlow</strong>
+      <strong>BookedOut</strong>
     </div>
   );
 }
@@ -231,7 +232,7 @@ function Onboarding({ onComplete }: { onComplete: () => void }) {
           {step === 1 ? (
             <div className="step-content page-enter" data-testid="onboarding-business">
               <h1>Tell us about your business.</h1>
-              <p>ServiceFlow uses this information to judge whether a public request is a good fit.</p>
+              <p>BookedOut uses this information to judge whether a public request is a good fit.</p>
               <div className="form-stack">
                 <label>
                   Business name
@@ -261,7 +262,7 @@ function Onboarding({ onComplete }: { onComplete: () => void }) {
           {step === 2 ? (
             <div className="step-content page-enter" data-testid="onboarding-services">
               <h1>Which jobs are worth finding?</h1>
-              <p>Select the services ServiceFlow should recognize and prioritize.</p>
+              <p>Select the services BookedOut should recognize and prioritize.</p>
               <div className="option-list service-option-list">
                 {["Furnace repair", "No heat", "AC repair", "Maintenance", "Heat-pump install", "Commercial HVAC"].map((service) => {
                   const selected = services.includes(service);
@@ -306,7 +307,7 @@ function Onboarding({ onComplete }: { onComplete: () => void }) {
 
           {step === 4 ? (
             <div className="step-content signals-step page-enter" data-testid="onboarding-signals">
-              <h1>What should ServiceFlow look for?</h1>
+              <h1>What should BookedOut look for?</h1>
               <p>Add problem phrases customers use when they need help. We’ll search the public web for these signals in your service area.</p>
               <h2>Selected services</h2>
               <div className="selected-services">
@@ -370,7 +371,7 @@ function Onboarding({ onComplete }: { onComplete: () => void }) {
             <div className="preview-default">
               <span className="preview-icon"><Search size={24} /></span>
               <h2>Build your search profile</h2>
-              <p>Each step teaches ServiceFlow which public requests are worth bringing to your attention.</p>
+              <p>Each step teaches BookedOut which public requests are worth bringing to your attention.</p>
               <ul>
                 <li><Check size={14} /> Match the right service</li>
                 <li><Check size={14} /> Stay inside your territory</li>
@@ -397,7 +398,7 @@ function ScanLoader() {
   );
 }
 
-function Sidebar({ view, setView, menuOpen, closeMenu }: { view: AppView; setView: (view: AppView) => void; menuOpen: boolean; closeMenu: () => void }) {
+function Sidebar({ view, setView, menuOpen, closeMenu, resetDemo }: { view: AppView; setView: (view: AppView) => void; menuOpen: boolean; closeMenu: () => void; resetDemo: () => void }) {
   const navigate = (next: AppView) => { setView(next); closeMenu(); };
   return (
     <>
@@ -409,7 +410,7 @@ function Sidebar({ view, setView, menuOpen, closeMenu }: { view: AppView; setVie
           <button className={view === "request" ? "active" : ""} type="button" data-testid="nav-request" onClick={() => navigate("request")}><FileText size={20} /> Request form</button>
           <button className={view === "setup" ? "active" : ""} type="button" data-testid="nav-setup" onClick={() => navigate("setup")}><Settings2 size={20} /> Search setup</button>
         </nav>
-        <div className="sidebar-footer"><span><i /> Prototype mode</span><small>No APIs connected</small></div>
+        <div className="sidebar-footer"><span><i /> Prototype mode</span><small>No APIs connected</small><button className="demo-reset" type="button" data-testid="reset-demo" onClick={resetDemo}><RotateCcw size={14} /> Reset demo</button></div>
       </aside>
       {menuOpen ? <button className="menu-backdrop" type="button" aria-label="Close navigation" onClick={closeMenu} /> : null}
     </>
@@ -448,7 +449,7 @@ function Opportunities({ discovered, inbound, selectedId, setSelectedId, activeK
 
   return (
     <div className="opportunity-page page-enter">
-      <header className="page-header"><div><h1>Opportunities</h1><p>ServiceFlow found {discovered.length} potential customers in your territory.</p></div><button className="button primary" type="button" data-testid="scan-public-web" onClick={scan}><Globe2 size={16} /> Scan public web</button></header>
+      <header className="page-header"><div><h1>Opportunities</h1><p>BookedOut found {discovered.length} potential customers in your territory.</p></div><button className="button primary" type="button" data-testid="scan-public-web" onClick={scan}><Globe2 size={16} /> Scan public web</button></header>
       <div className="opportunity-workspace">
         <main className="feed-pane">
           <div className="feed-tabs"><div><button className={activeKind === "discovered" ? "active" : ""} type="button" onClick={() => switchKind("discovered")}>Discovered <span>{discovered.length}</span></button><button className={activeKind === "inbound" ? "active" : ""} type="button" onClick={() => switchKind("inbound")}>Inbound <span>{inbound.length}</span></button></div><span className="simulated-label"><i /> Simulated scan</span></div>
@@ -491,7 +492,7 @@ function RequestForm({ onSubmit, onBack }: { onSubmit: (lead: Opportunity) => vo
       <header className="customer-header"><Brand /><button className="button subtle" type="button" onClick={onBack}><ArrowLeft size={15} /> Back to owner dashboard</button></header>
       <main className="request-main">
         {submitted ? (
-          <section className="request-success" data-testid="request-success"><span><Check size={26} /></span><h1>Your request is in.</h1><p>Frostline will review it and follow up shortly. This submission only exists inside the prototype.</p><div><small>Service</small><strong>{service}</strong><small>Contact</small><strong>{email}</strong></div><button className="button primary" type="button" onClick={onBack}>View it in ServiceFlow</button><button className="text-button" type="button" onClick={() => setSubmitted(false)}>Submit another request</button></section>
+          <section className="request-success" data-testid="request-success"><span><Check size={26} /></span><h1>Your request is in.</h1><p>Frostline will review it and follow up shortly. This submission only exists inside the prototype.</p><div><small>Service</small><strong>{service}</strong><small>Contact</small><strong>{email}</strong></div><button className="button primary" type="button" onClick={onBack}>View it in BookedOut</button><button className="text-button" type="button" onClick={() => setSubmitted(false)}>Submit another request</button></section>
         ) : (
           <section className="request-layout"><div className="request-copy"><h1>Tell us what’s happening.</h1><p>Send Frostline a few details and the team will respond with the right next step.</p><ul><li><Check size={15} /> Local Westfield technicians</li><li><Check size={15} /> Same-day requests reviewed first</li><li><Check size={15} /> No payment required</li></ul></div><form onSubmit={submit}><label>Full name<input value={name} onChange={(event) => setName(event.target.value)} required /></label><label>Email address<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>Service needed<select value={service} onChange={(event) => setService(event.target.value)}><option>No heat</option><option>Furnace repair</option><option>AC repair</option><option>Maintenance</option></select></label><label>What’s happening?<textarea value={details} onChange={(event) => setDetails(event.target.value)} required /></label><label className="consent-check"><input type="checkbox" defaultChecked required /><span>I agree that Frostline may email me about this service request.</span></label><button className="button primary full" type="submit" data-testid="submit-request">Request help</button><small className="prototype-disclaimer">Prototype only — no message will be sent.</small></form></section>
         )}
@@ -502,7 +503,7 @@ function RequestForm({ onSubmit, onBack }: { onSubmit: (lead: Opportunity) => vo
 
 function SetupSummary({ restart, scan }: { restart: () => void; scan: () => void }) {
   return (
-    <div className="setup-page page-enter"><header className="page-header"><div><h1>Search setup</h1><p>The rules behind Frostline’s simulated public-web scan.</p></div><button className="button primary" type="button" onClick={scan}><RefreshCw size={16} /> Run scan again</button></header><main className="setup-content"><section><h2>Business</h2><dl><div><dt>Name</dt><dd>Frostline Heating &amp; Air</dd></div><div><dt>Category</dt><dd>HVAC contractor</dd></div></dl></section><section><h2>Territory</h2><dl><div><dt>Home market</dt><dd>Westfield, MA</dd></div><div><dt>Radius</dt><dd>15 miles</dd></div></dl></section><section><h2>Services and signals</h2><div className="setup-tags"><span>Furnace repair</span><span>No heat</span><span>AC repair</span><span>Maintenance</span></div><p>Looking for phrases such as “furnace stopped,” “no heat in house,” and “need furnace repair.”</p></section><section className="prototype-limits"><h2>Prototype limits</h2><p>This MVP demonstrates the product workflow with seeded public opportunities. It does not search, scrape, contact, or connect to any outside platform.</p></section><button className="button secondary" type="button" data-testid="restart-onboarding" onClick={restart}>Restart onboarding</button></main></div>
+    <div className="setup-page page-enter"><header className="page-header"><div><h1>Search setup</h1><p>The rules behind Frostline’s simulated public-web scan.</p></div><button className="button primary" type="button" onClick={scan}><RefreshCw size={16} /> Run scan again</button></header><main className="setup-content"><section><h2>Business</h2><dl><div><dt>Name</dt><dd>Frostline Heating &amp; Air</dd></div><div><dt>Category</dt><dd>HVAC contractor</dd></div></dl></section><section><h2>Territory</h2><dl><div><dt>Home market</dt><dd>Westfield, MA</dd></div><div><dt>Radius</dt><dd>15 miles</dd></div></dl></section><section><h2>Services and signals</h2><div className="setup-tags"><span>Furnace repair</span><span>No heat</span><span>AC repair</span><span>Maintenance</span></div><p>Looking for phrases such as “furnace stopped,” “no heat in house,” and “need furnace repair.”</p></section><section className="prototype-limits"><h2>Prototype limits</h2><p>This MVP demonstrates the product workflow with seeded public opportunities. It does not search, scrape, contact, or connect to any outside platform.</p></section><button className="button secondary" type="button" data-testid="restart-onboarding" onClick={restart}><RotateCcw size={15} /> Reset demo to onboarding</button></main></div>
   );
 }
 
@@ -544,14 +545,26 @@ export function ServiceFlowMvpApp() {
 
   const currentTitle = useMemo(() => view === "opportunities" ? "Opportunities" : view === "request" ? "Request form" : "Search setup", [view]);
 
+  const resetDemo = () => {
+    setOnboarded(false);
+    setScanning(false);
+    setView("opportunities");
+    setActiveKind("discovered");
+    setSelectedId(1);
+    setDiscovered(discoveredSeed);
+    setInbound([]);
+    setToast("");
+    setMenuOpen(false);
+  };
+
   if (!onboarded) return scanning ? <ScanLoader /> : <Onboarding onComplete={finishOnboarding} />;
   if (scanning) return <ScanLoader />;
   if (view === "request") return <RequestForm onSubmit={addInbound} onBack={() => { setView("opportunities"); if (inbound.length || selectedId !== 1) setActiveKind("inbound"); }} />;
 
   return (
     <div className="mvp-shell">
-      <Sidebar view={view} setView={setView} menuOpen={menuOpen} closeMenu={() => setMenuOpen(false)} />
-      <div className="mvp-main"><div className="mobile-topbar"><button className="icon-button" type="button" aria-label="Open navigation" onClick={() => setMenuOpen(true)}><Menu size={20} /></button><strong>{currentTitle}</strong><Brand compact /></div>{view === "opportunities" ? <Opportunities discovered={discovered} inbound={inbound} selectedId={selectedId} setSelectedId={setSelectedId} activeKind={activeKind} setActiveKind={setActiveKind} scan={runScan} updateLead={updateLead} notify={notify} /> : <SetupSummary scan={runScan} restart={() => { setOnboarded(false); setView("opportunities"); setActiveKind("discovered"); setSelectedId(1); }} />}</div>
+      <Sidebar view={view} setView={setView} menuOpen={menuOpen} closeMenu={() => setMenuOpen(false)} resetDemo={resetDemo} />
+      <div className="mvp-main"><div className="mobile-topbar"><button className="icon-button" type="button" aria-label="Open navigation" onClick={() => setMenuOpen(true)}><Menu size={20} /></button><strong>{currentTitle}</strong><Brand compact /></div>{view === "opportunities" ? <Opportunities discovered={discovered} inbound={inbound} selectedId={selectedId} setSelectedId={setSelectedId} activeKind={activeKind} setActiveKind={setActiveKind} scan={runScan} updateLead={updateLead} notify={notify} /> : <SetupSummary scan={runScan} restart={resetDemo} />}</div>
       <Toast message={toast} />
     </div>
   );

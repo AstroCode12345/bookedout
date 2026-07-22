@@ -505,6 +505,8 @@ label small,
 .sidebar-footer { margin-top: auto; padding: 20px 8px 0; border-top: 1px solid var(--line); display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
 .sidebar-footer span { display: flex; align-items: center; gap: 8px; }
 .sidebar-footer i { width: 7px; height: 7px; border-radius: 50%; background: #d09a3d; }
+.demo-reset { width: fit-content; margin-top: 10px; padding: 0; border: 0; background: transparent; color: var(--ink); display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 650; }
+.demo-reset:hover { color: var(--red); }
 .mvp-main { grid-column: 2; min-width: 0; }
 .mobile-topbar { display: none; }
 .menu-backdrop { display: none; }

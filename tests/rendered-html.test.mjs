@@ -23,13 +23,13 @@ async function render() {
   );
 }
 
-test("server-renders the ServiceFlow onboarding experience", async () => {
+test("server-renders the BookedOut onboarding experience", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>ServiceFlow — Lead discovery MVP<\/title>/i);
+  assert.match(html, /<title>BookedOut — Lead discovery MVP<\/title>/i);
   assert.match(html, /Frostline Heating &amp; Air/);
   assert.match(html, /Tell us about your business\./);
   assert.match(html, /One business for this MVP/);
@@ -55,6 +55,7 @@ test("keeps the discovery-first MVP flows wired for click-through demos", async 
     "mark-contacted",
     "submit-request",
     "request-success",
+    "reset-demo",
   ]) {
     assert.match(source, new RegExp(`data-testid=[{\"]+${testId}`));
   }
