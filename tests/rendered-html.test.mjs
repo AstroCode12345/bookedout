@@ -78,6 +78,38 @@ test("server-renders the detailing workflow lab", async () => {
   assert.match(html, /From inquiry to a useful reply in seconds\./);
   assert.match(html, /Run automatic workflow/);
   assert.match(html, /Test adapters/);
+  assert.match(html, /Connect Gmail|Setup required/);
+  assert.match(html, /Connect Google Calendar|Setup required/);
+});
+
+test("reports Google OAuth setup requirements without exposing secrets", async () => {
+  const worker = await loadWorker();
+  const statusResponse = await fetchWorker(
+    worker,
+    "/api/integrations/google/status",
+  );
+  assert.equal(statusResponse.status, 200);
+  const status = await statusResponse.json();
+  assert.equal(status.configured, false);
+  assert.equal(status.gmail.connected, false);
+  assert.equal(status.calendar.connected, false);
+  assert.match(
+    status.redirectUri,
+    /\/api\/integrations\/google\/callback$/,
+  );
+  assert.doesNotMatch(JSON.stringify(status), /accessToken|refreshToken/);
+
+  const startResponse = await fetchWorker(
+    worker,
+    "/api/integrations/google/start?service=gmail&returnTo=/workflow",
+  );
+  assert.equal(startResponse.status, 503);
+  const setup = await startResponse.json();
+  assert.deepEqual(setup.requiredEnvironmentVariables, [
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "GOOGLE_TOKEN_ENCRYPTION_KEY",
+  ]);
 });
 
 test("processes, replies to, notifies, and deduplicates a detailing inquiry", async () => {

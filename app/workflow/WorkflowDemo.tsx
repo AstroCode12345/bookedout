@@ -5,16 +5,19 @@ import {
   CalendarDays,
   Check,
   ChevronRight,
+  CircleAlert,
   Clock3,
+  Link2,
   Mail,
   MessageSquareText,
   Play,
   RefreshCw,
   Sparkles,
+  Unplug,
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import type { WorkflowResult } from "@/lib/detailing-workflow/types";
 import styles from "./WorkflowDemo.module.css";
 
@@ -27,7 +30,33 @@ You can reach me at (413) 555-0142.
 Thanks,
 Jordan`;
 
-export function WorkflowDemo() {
+type ConnectionSummary = {
+  connected: boolean;
+  email: string | null;
+  connectedAt: string | null;
+  hasOfflineAccess: boolean;
+};
+
+type GoogleConnectionStatus = {
+  configured: boolean;
+  redirectUri: string;
+  gmail: ConnectionSummary;
+  calendar: ConnectionSummary;
+};
+
+async function fetchGoogleConnectionStatus(): Promise<GoogleConnectionStatus> {
+  const response = await fetch("/api/integrations/google/status", {
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("Could not load Google connection status");
+  return (await response.json()) as GoogleConnectionStatus;
+}
+
+export function WorkflowDemo({
+  initialConnectionNotice = "",
+}: {
+  initialConnectionNotice?: string;
+}) {
   const [fromName, setFromName] = useState("Jordan Lee");
   const [fromEmail, setFromEmail] = useState("jordan@example.com");
   const [subject, setSubject] = useState("Full detail availability");
@@ -36,6 +65,52 @@ export function WorkflowDemo() {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<WorkflowResult | null>(null);
+  const [connections, setConnections] =
+    useState<GoogleConnectionStatus | null>(null);
+  const [connectionNotice, setConnectionNotice] = useState(
+    initialConnectionNotice,
+  );
+
+  const loadConnections = async () => {
+    setConnections(await fetchGoogleConnectionStatus());
+  };
+
+  useEffect(() => {
+    let ignore = false;
+    void fetchGoogleConnectionStatus()
+      .then((status) => {
+        if (!ignore) setConnections(status);
+      })
+      .catch((caught) => {
+        if (!ignore) {
+          setConnectionNotice(
+            caught instanceof Error
+              ? caught.message
+              : "Could not load Google connection status",
+          );
+        }
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const disconnect = async (service: "gmail" | "calendar") => {
+    setConnectionNotice("");
+    const response = await fetch("/api/integrations/google/disconnect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ service }),
+    });
+    if (!response.ok) {
+      setConnectionNotice("Could not disconnect the Google account.");
+      return;
+    }
+    await loadConnections();
+    setConnectionNotice(
+      `${service === "gmail" ? "Gmail" : "Google Calendar"} disconnected from this browser.`,
+    );
+  };
 
   const runWorkflow = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -82,7 +157,10 @@ export function WorkflowDemo() {
           <strong>BookedOut</strong>
         </Link>
         <span className={styles.mode}>
-          <i /> Test adapters · no accounts connected
+          <i />{" "}
+          {connections?.gmail.connected || connections?.calendar.connected
+            ? "Google connection ready · workflow still in test mode"
+            : "Test adapters · no accounts connected"}
         </span>
         <Link href="/" className={styles.backLink}>
           <ArrowLeft size={15} /> Discovery prototype
@@ -106,6 +184,12 @@ export function WorkflowDemo() {
           <li><MessageSquareText size={17} /><span><strong>Respond</strong><small>Email + owner SMS</small></span></li>
         </ol>
       </section>
+
+      <GoogleConnections
+        status={connections}
+        notice={connectionNotice}
+        onDisconnect={disconnect}
+      />
 
       <div className={styles.workspace}>
         <section className={styles.inputPane}>
@@ -197,6 +281,149 @@ export function WorkflowDemo() {
         </section>
       </div>
     </main>
+  );
+}
+
+function GoogleConnections({
+  status,
+  notice,
+  onDisconnect,
+}: {
+  status: GoogleConnectionStatus | null;
+  notice: string;
+  onDisconnect: (service: "gmail" | "calendar") => Promise<void>;
+}) {
+  return (
+    <section className={styles.connections}>
+      <div className={styles.connectionHeading}>
+        <div>
+          <span>GOOGLE CONNECTIONS</span>
+          <h2>Let each business connect its own accounts.</h2>
+        </div>
+        <p>
+          BookedOut requests only the permissions needed for inquiry email and
+          availability. Customers sign in directly with Google.
+        </p>
+      </div>
+
+      {notice ? (
+        <p
+          className={
+            notice.toLowerCase().includes("failed")
+              ? styles.connectionError
+              : styles.connectionNotice
+          }
+          role="status"
+        >
+          {notice.toLowerCase().includes("failed") ? (
+            <CircleAlert size={16} />
+          ) : (
+            <Check size={16} />
+          )}
+          {notice}
+        </p>
+      ) : null}
+
+      <div className={styles.connectionGrid}>
+        <ConnectionCard
+          service="gmail"
+          title="Gmail"
+          description="Read incoming detailing inquiries and send replies from the business inbox."
+          icon={<Mail size={20} />}
+          connection={status?.gmail ?? null}
+          configured={status?.configured ?? null}
+          onDisconnect={onDisconnect}
+        />
+        <ConnectionCard
+          service="calendar"
+          title="Google Calendar"
+          description="Read free and busy time so BookedOut can offer three real openings."
+          icon={<CalendarDays size={20} />}
+          connection={status?.calendar ?? null}
+          configured={status?.configured ?? null}
+          onDisconnect={onDisconnect}
+        />
+      </div>
+
+      {status && !status.configured ? (
+        <div className={styles.setupRequired}>
+          <CircleAlert size={17} />
+          <span>
+            <strong>Google OAuth setup required</strong>
+            <small>
+              Create a Google Cloud web OAuth client and register this exact
+              callback: <code>{status.redirectUri}</code>
+            </small>
+          </span>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function ConnectionCard({
+  service,
+  title,
+  description,
+  icon,
+  connection,
+  configured,
+  onDisconnect,
+}: {
+  service: "gmail" | "calendar";
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  connection: ConnectionSummary | null;
+  configured: boolean | null;
+  onDisconnect: (service: "gmail" | "calendar") => Promise<void>;
+}) {
+  const connected = connection?.connected === true;
+  return (
+    <article className={styles.connectionCard}>
+      <div className={styles.connectionIcon}>{icon}</div>
+      <div className={styles.connectionCopy}>
+        <div>
+          <h3>{title}</h3>
+          <span className={connected ? styles.connected : styles.notConnected}>
+            <i /> {connected ? "Connected" : "Not connected"}
+          </span>
+        </div>
+        <p>{description}</p>
+        {connected ? (
+          <small>
+            {connection.email}
+            {connection.hasOfflineAccess ? " · Background access enabled" : ""}
+          </small>
+        ) : null}
+      </div>
+      {connected ? (
+        <button
+          className={styles.disconnectButton}
+          type="button"
+          onClick={() => void onDisconnect(service)}
+        >
+          <Unplug size={15} /> Disconnect
+        </button>
+      ) : configured ? (
+        <a
+          className={styles.connectButton}
+          href={`/api/integrations/google/start?service=${service}&returnTo=/workflow`}
+          data-testid={`connect-${service}`}
+        >
+          <Link2 size={15} /> Connect {title}
+        </a>
+      ) : (
+        <button
+          className={styles.connectButton}
+          type="button"
+          disabled
+          data-testid={`connect-${service}`}
+        >
+          <Link2 size={15} /> Setup required
+        </button>
+      )}
+    </article>
   );
 }
 

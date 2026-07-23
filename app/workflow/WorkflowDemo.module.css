@@ -65,6 +65,121 @@
 .flow strong { font-size: 12px; }
 .flow small { color: var(--muted); font-size: 10px; line-height: 1.35; }
 
+.connections {
+  padding: 32px clamp(22px, 6vw, 88px) 38px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(251, 250, 247, 0.52);
+}
+
+.connectionHeading {
+  margin-bottom: 22px;
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, 0.7fr);
+  align-items: end;
+  gap: 40px;
+}
+
+.connectionHeading > div > span {
+  color: var(--red);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
+}
+
+.connectionHeading h2 {
+  margin: 8px 0 0;
+  font-size: 22px;
+  letter-spacing: -0.7px;
+}
+
+.connectionHeading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.connectionGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.connectionCard {
+  min-width: 0;
+  min-height: 142px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: rgba(251, 250, 247, 0.82);
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: start;
+  gap: 14px;
+}
+
+.connectionIcon {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+}
+
+.connectionCopy { min-width: 0; }
+.connectionCopy > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.connectionCopy h3 { margin: 0; font-size: 15px; }
+.connectionCopy > p { max-width: 430px; margin: 10px 0 9px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.connectionCopy > small { display: block; color: var(--green); font-size: 10px; overflow: hidden; text-overflow: ellipsis; }
+.connected, .notConnected { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 700; }
+.connected { color: var(--green); }
+.notConnected { color: var(--muted); }
+.connected i, .notConnected i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.connectButton,
+.disconnectButton {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.connectButton:not(:disabled) { background: var(--ink); border-color: var(--ink); color: white; }
+.connectButton:disabled { opacity: 0.48; }
+.disconnectButton { color: var(--muted); }
+
+.setupRequired,
+.connectionNotice,
+.connectionError {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: #f5ead5;
+  color: #76531f;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.setupRequired { margin: 14px 0 0; }
+.setupRequired span { min-width: 0; display: grid; gap: 5px; }
+.setupRequired small { color: #775f3c; line-height: 1.5; }
+.setupRequired code { overflow-wrap: anywhere; color: var(--ink); }
+.connectionNotice { background: var(--green-soft); color: var(--green); }
+.connectionError { background: #f5e8e5; color: #7b2e27; }
+
 .workspace { display: grid; grid-template-columns: minmax(420px, 0.82fr) minmax(540px, 1.18fr); }
 .inputPane, .outputPane { min-width: 0; padding: 32px clamp(22px, 4vw, 58px) 60px; }
 .inputPane { border-right: 1px solid var(--line); }
@@ -126,6 +241,10 @@
 
 @media (max-width: 1100px) {
   .intro { grid-template-columns: 1fr; gap: 35px; }
+  .connectionHeading { grid-template-columns: 1fr; gap: 12px; }
+  .connectionCard { grid-template-columns: 42px 1fr; }
+  .connectionCard > .connectButton,
+  .connectionCard > .disconnectButton { grid-column: 2; justify-self: start; }
   .workspace { grid-template-columns: 1fr; }
   .inputPane { border-right: 0; border-bottom: 1px solid var(--line); }
 }
@@ -138,6 +257,7 @@
   .flow { grid-template-columns: 1fr 1fr; }
   .flow li:nth-child(2) { border-right: 0; }
   .flow li:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+  .connectionGrid { grid-template-columns: 1fr; }
   .twoColumns { grid-template-columns: 1fr; }
   .sectionHeading { align-items: flex-start; }
   .sectionHeading > small { max-width: 130px; text-align: right; line-height: 1.4; }
